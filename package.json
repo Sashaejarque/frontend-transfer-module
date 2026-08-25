@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "contracts-transfers-modules": "github:Sashaejarque/contracts-transfer-module#v0.2.0",
     "next": "16.3.3",
     "react": "19.2.8",
     "react-dom": "19.2.8"
