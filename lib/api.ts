@@ -5,6 +5,7 @@ import { clearSession, getSession, updateTokens } from "./session";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
 export class UnauthenticatedError extends Error {}
+export class ReceiptNotReadyError extends Error {}
 
 async function authenticatedFetch(path: string, options: RequestInit = {}): Promise<Response> {
   const session = getSession();
@@ -54,4 +55,12 @@ export async function createTransfer(input: TransferRequestDTO): Promise<Transfe
   const body = await response.json();
   if (!response.ok) throw new Error(body.message ?? "No se pudo crear la transferencia");
   return body as TransferResponseDTO;
+}
+
+export async function fetchReceiptUrl(transferId: string): Promise<string> {
+  const response = await authenticatedFetch(`/transfers/${transferId}/receipt`);
+  if (response.status === 404) throw new ReceiptNotReadyError("El comprobante todavía no está listo");
+  if (!response.ok) throw new Error("No se pudo obtener el comprobante");
+  const body = (await response.json()) as { url: string };
+  return body.url;
 }
